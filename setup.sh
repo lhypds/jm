@@ -34,7 +34,7 @@ fi
 
 cd "$ROOT"
 echo "Installing dependencies..."
-# Building and `pnpm start` need devDependencies (typescript, vite, tsup, tsx), even when NODE_ENV=production.
+# Building needs devDependencies (typescript, vite, tsup), even when NODE_ENV=production.
 pnpm install --frozen-lockfile --prod=false
 
 echo "Building..."

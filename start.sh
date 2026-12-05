@@ -6,8 +6,8 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 echo "Starting..."
 
 cd "$ROOT"
-if [ ! -d dist ]; then
-  echo "dist/ not found — run ./setup.sh first" >&2
+if [ ! -d dist ] || [ ! -f dist-server/index.js ]; then
+  echo "dist/ or dist-server/ not found — run ./setup.sh first" >&2
   exit 1
 fi
 

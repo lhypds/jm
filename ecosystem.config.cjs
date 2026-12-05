@@ -21,8 +21,7 @@ module.exports = {
   apps: [
     {
       name: PM2_NAME,
-      script: 'pnpm',
-      args: 'start',
+      script: 'dist-server/index.js',
       cwd: __dirname,
       time: true,
       env: {
