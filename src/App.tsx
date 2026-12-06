@@ -31,6 +31,7 @@ import {
 } from "./editorNote.ts";
 import { EditorHistory, type EditorSnapshot } from "./editorHistory.ts";
 import { pronunciationText, pronounceJapanese, selectedPronunciation, stopPronunciation } from "./pronunciation.ts";
+import { track } from "./track.ts";
 import { loadTranslationLanguage, saveTranslationLanguage, translationLanguages } from "./translationLanguage.ts";
 import "./App.css";
 
@@ -300,6 +301,7 @@ function App() {
       console.error("Could not save the reading.");
       return;
     }
+    track("correct_reading");
     if (correctionRef.current !== correction) return;
     closeCorrection(true);
     setReadingsVersion((version) => version + 1);
@@ -353,6 +355,7 @@ function App() {
     host.dataset.translation = String(id);
     setTranslations((list) => [...list, { id, host, source, result: null, error: null }]);
     requestTranslation(id, source, translationLanguage);
+    track("translate", { language: translationLanguage, length: source.length });
 
     // The translation now shows the text, so the selection and its tools are done.
     touchSelectionRef.current = null;
@@ -366,6 +369,7 @@ function App() {
     setLanguageMenuOpen(null);
     saveTranslationLanguage(language);
     setTranslationLanguage(language);
+    track("change_language", { language, count: translations.length });
     for (const entry of translations) requestTranslation(entry.id, entry.source, language);
   }
 
@@ -938,6 +942,7 @@ function App() {
           if (word && event.currentTarget.contains(word)) {
             markTappedWord(event.currentTarget, word);
             pronounceJapanese(pronunciationText(word));
+            track("read_aloud", { source: "word" });
           }
         }}
         onKeyDown={(event) => {
@@ -1079,7 +1084,9 @@ function App() {
               onClick={() => {
                 const editor = editorRef.current;
                 const range = editor && selectedRange(editor, touchSelectionRef.current);
-                if (range) pronounceJapanese(selectedPronunciation(range));
+                if (!range) return;
+                pronounceJapanese(selectedPronunciation(range));
+                track("read_aloud", { source: "selection" });
               }}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
